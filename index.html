@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daftar Tool Aneh — kumpulan software yang bikin "kenapa ini ada?"</title>
+<meta name="description" content="Kurasi tool terminal dan software paling aneh yang benar-benar ada: kereta api di terminal, hutan bonsai yang tumbuh, Firefox di dalam terminal, dan teman-temannya.">
+<style>
+  :root{
+    --bg:#08090d;
+    --bg-2:#0e1017;
+    --card:#12141d;
+    --card-hi:#171a26;
+    --line:#232735;
+    --fg:#e7e9f0;
+    --dim:#8b93a7;
+    --dim-2:#5f6779;
+    --acc:#7cf5c9;
+    --acc-2:#8ab4ff;
+    --warn:#ffc978;
+    --pink:#ff8bc8;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--fg);
+    font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";
+    position:fixed;inset:0;z-index:-1;
+    background:
+      radial-gradient(900px 500px at 12% -8%, rgba(124,245,201,.10), transparent 60%),
+      radial-gradient(800px 500px at 88% 4%, rgba(138,180,255,.10), transparent 62%),
+      radial-gradient(700px 600px at 50% 110%, rgba(255,139,200,.07), transparent 60%);
+    pointer-events:none;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:0 1.15rem}
+
+  /* ---------- header ---------- */
+  header{padding:4.5rem 0 2rem;text-align:center}
+  .kicker{
+    display:inline-flex;align-items:center;gap:.5rem;
+    font:600 .72rem/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;
+    color:var(--acc);background:rgba(124,245,201,.08);
+    border:1px solid rgba(124,245,201,.22);border-radius:999px;
+    padding:.5rem .9rem;margin-bottom:1.4rem;
+  }
+  .kicker .dot{width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc);animation:pulse 2.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+  h1{
+    font-size:clamp(2.1rem,6.2vw,4rem);
+    line-height:1.06;letter-spacing:-.035em;font-weight:800;
+    margin-bottom:1.1rem;
+  }
+  h1 .grad{
+    background:linear-gradient(100deg,var(--acc) 0%,var(--acc-2) 45%,var(--pink) 100%);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  .lede{color:var(--dim);max-width:62ch;margin:0 auto;font-size:1.05rem}
+  .stats{
+    display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem;margin-top:1.9rem;
+  }
+  .stat{
+    font:600 .78rem/1 var(--mono);color:var(--dim);
+    border:1px solid var(--line);background:var(--card);
+    padding:.55rem .85rem;border-radius:8px;
+  }
+  .stat b{color:var(--fg);font-weight:700}
+
+  /* ---------- controls ---------- */
+  .controls{
+    position:sticky;top:0;z-index:20;
+    background:rgba(8,9,13,.82);backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+    padding:.85rem 0;margin:2.4rem 0 2rem;
+  }
+  .controls .inner{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;justify-content:space-between}
+  .search{position:relative;flex:1 1 260px;max-width:420px}
+  .search svg{position:absolute;left:.8rem;top:50%;transform:translateY(-50%);opacity:.45}
+  #q{
+    width:100%;background:var(--card);border:1px solid var(--line);
+    color:var(--fg);border-radius:10px;padding:.7rem .8rem .7rem 2.4rem;
+    font:400 .92rem/1 system-ui,sans-serif;outline:none;transition:border-color .18s,box-shadow .18s;
+  }
+  #q::placeholder{color:var(--dim-2)}
+  #q:focus{border-color:rgba(124,245,201,.5);box-shadow:0 0 0 3px rgba(124,245,201,.08)}
+  .chips{display:flex;flex-wrap:wrap;gap:.45rem}
+  .chip{
+    font:600 .76rem/1 var(--mono);color:var(--dim);
+    background:transparent;border:1px solid var(--line);
+    padding:.55rem .8rem;border-radius:999px;cursor:pointer;
+    transition:all .16s;
+  }
+  .chip:hover{color:var(--fg);border-color:#3a4055}
+  .chip[aria-pressed="true"]{
+    color:#08120f;background:var(--acc);border-color:var(--acc);font-weight:700;
+  }
+
+  /* ---------- grid ---------- */
+  .grid{display:grid;gap:1rem;grid-template-columns:1fr;margin-bottom:1rem}
+  @media(min-width:660px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media(min-width:1020px){.grid{grid-template-columns:repeat(3,1fr)}}
+
+  .card{
+    background:linear-gradient(180deg,var(--card-hi),var(--card));
+    border:1px solid var(--line);border-radius:14px;
+    padding:1.15rem 1.15rem 1rem;
+    display:flex;flex-direction:column;gap:.6rem;
+    transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+    position:relative;overflow:hidden;
+  }
+  .card::after{
+    content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;
+    background:radial-gradient(400px 120px at 50% -20%,rgba(124,245,201,.09),transparent 70%);
+    opacity:0;transition:opacity .2s;
+  }
+  .card:hover{transform:translateY(-3px);border-color:#333a4d;box-shadow:0 14px 34px -18px rgba(0,0,0,.9)}
+  .card:hover::after{opacity:1}
+  .card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:.6rem}
+  .card h2{
+    font:700 1.02rem/1.3 var(--mono);color:var(--fg);letter-spacing:-.01em;
+    word-break:break-word;
+  }
+  .tag{
+    flex:none;font:700 .62rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;
+    padding:.34rem .5rem;border-radius:6px;white-space:nowrap;
+  }
+  .tag.visual{color:var(--acc);background:rgba(124,245,201,.1);border:1px solid rgba(124,245,201,.25)}
+  .tag.joke{color:var(--pink);background:rgba(255,139,200,.1);border:1px solid rgba(255,139,200,.25)}
+  .tag.util{color:var(--acc-2);background:rgba(138,180,255,.1);border:1px solid rgba(138,180,255,.25)}
+  .tag.weird{color:var(--warn);background:rgba(255,201,120,.1);border:1px solid rgba(255,201,120,.25)}
+  .card p{color:var(--dim);font-size:.9rem;flex:1}
+
+  .cmd{
+    display:flex;align-items:center;gap:.5rem;
+    background:#0a0c12;border:1px solid var(--line);border-radius:9px;
+    padding:.55rem .6rem;font:400 .8rem/1.4 var(--mono);
+    color:#b7f7dd;overflow-x:auto;
+  }
+  .cmd code{white-space:nowrap;flex:1;overflow-x:auto;scrollbar-width:none}
+  .cmd code::-webkit-scrollbar{display:none}
+  .copy{
+    flex:none;background:#161a25;border:1px solid var(--line);color:var(--dim);
+    border-radius:6px;width:26px;height:26px;display:grid;place-items:center;
+    cursor:pointer;transition:all .15s;
+  }
+  .copy:hover{color:var(--acc);border-color:rgba(124,245,201,.4)}
+  .copy.ok{color:var(--acc);border-color:var(--acc);background:rgba(124,245,201,.12)}
+  .copy svg{pointer-events:none}
+
+  .empty{
+    text-align:center;color:var(--dim-2);padding:4rem 1rem;
+    font:400 .95rem/1.6 var(--mono);grid-column:1/-1;
+  }
+
+  /* ---------- footer ---------- */
+  footer{
+    border-top:1px solid var(--line);margin-top:3rem;padding:2.4rem 0 3rem;
+    text-align:center;color:var(--dim-2);font-size:.85rem;
+  }
+  footer a{color:var(--dim);text-decoration:none;border-bottom:1px dotted #3a4055}
+  footer a:hover{color:var(--acc);border-color:var(--acc)}
+  .disclaimer{max-width:60ch;margin:.9rem auto 0;font-size:.78rem;line-height:1.65}
+
+  ::selection{background:rgba(124,245,201,.25)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="kicker"><span class="dot"></span> kurasi iseng · semua beneran ada</div>
+    <h1>Daftar <span class="grad">Tool Aneh</span></h1>
+    <p class="lede">
+      Software yang bikin kamu mikir "ini dibuat siapa, dan kenapa?". Kereta api nyasar di terminal,
+      bonsai yang tumbuh sendiri, api ungu di jendela, sampai Firefox yang jalan di dalam terminal.
+      Semuanya nyata, semuanya bisa kamu install.
+    </p>
+    <div class="stats">
+      <span class="stat"><b id="count">0</b> tool</span>
+      <span class="stat"><b>4</b> kategori</span>
+      <span class="stat"><b>100%</b> opensource / gratis</span>
+    </div>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="wrap inner">
+    <div class="search">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Cari tool, command, atau kata kunci…" autocomplete="off">
+    </div>
+    <div class="chips" id="chips">
+      <button class="chip" data-cat="all" aria-pressed="true">semua</button>
+      <button class="chip" data-cat="visual" aria-pressed="false">visual</button>
+      <button class="chip" data-cat="joke" aria-pressed="false">lelucon</button>
+      <button class="chip" data-cat="util" aria-pressed="false">berguna</button>
+      <button class="chip" data-cat="weird" aria-pressed="false">aneh beneran</button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Dibuat iseng, dikurasi manual. Semua command di atas cuma untuk hiburan &amp; eksplorasi — jalankan di mesin sendiri.</p>
+    <p class="disclaimer">
+      Beberapa tool butuh paket tambahan (<code>apt install …</code>, <code>npm i -g …</code>, atau <code>cargo install …</code>).
+      Selalu baca dokumentasi resminya sebelum menjalankan sesuatu yang kamu tidak kenal.
+    </p>
+  </div>
+</footer>
+
+<script>
+const TOOLS = [
+  /* ---------- VISUAL ---------- */
+  {name:"sl", cat:"visual", desc:"Typo 'ls' dan kereta api melintas di terminal. Hukumannya bukan error, tapi tontonan.", cmd:"sudo apt install sl && sl"},
+  {name:"cmatrix", cat:"visual", desc:"Hujan karakter hijau ala Matrix. Efek samping: kamu jadi merasa jadi hacker.", cmd:"cmatrix -ab"},
+  {name:"cbonsai", cat:"visual", desc:"Bonsai ASCII yang tumbuh pelan-pelan, lengkap dengan daun yang berjatuhan.", cmd:"cbonsai -l -p"},
+  {name:"asciiquarium", cat:"visual", desc:"Akuarium di terminal: ikan berenang, gelembung naik, kadang ada kapal selam lewat.", cmd:"asciiquarium"},
+  {name:"pipes.sh", cat:"visual", desc:"Pipa-pipa berbelok yang menggambar dirinya sendiri tanpa henti. Terapi visual murah.", cmd:"pipes.sh -t 0"},
+  {name:"nyancat", cat:"visual", desc:"Nyan cat melewati terminal dengan pelangi. Ada juga versi telnet-nya.", cmd:"nyancat"},
+  {name:"cava", cat:"visual", desc:"Visualizer audio: musik apa pun jadi bar equalizer berwarna di terminal.", cmd:"cava"},
+  {name:"aafire", cat:"visual", desc:"Api ASCII berkobar di jendela sendiri, pakai pustaka libcaca. Hangat, tapi bohong.", cmd:"sudo apt install libcaca-utils && aafire"},
+  {name:"oneko", cat:"visual", desc:"Kucing kecil yang terus mengejar kursor mouse kamu. Menggemaskan sekaligus mengganggu.", cmd:"sudo apt install oneko && oneko -tofocus"},
+  {name:"xeyes", cat:"visual", desc:"Sepasang mata yang selalu mengikuti kursor. Klasik X11 yang masih bikin merinding.", cmd:"xeyes"},
+  {name:"chafa", cat:"visual", desc:"Ubah gambar jadi seni karakter berwarna di terminal. Hasilnya mengejutkan bagus.", cmd:"chafa foto.png"},
+  {name:"hollywood", cat:"visual", desc:"Buka satu jendela, isinya tumpukan panel 'hacking' palsu. Bikin laptop terlihat penting.", cmd:"sudo apt install hollywood && hollywood"},
+
+  /* ---------- LELEUCON ---------- */
+  {name:"cowsay", cat:"joke", desc:"Sapi ASCII mengucapkan apa pun yang kamu suruh. Nenek moyang semua meme terminal.", cmd:"cowsay \"halo dunia\""},
+  {name:"lolcat", cat:"joke", desc:"Pewarnai output terminal jadi pelangi. Semua log jadi lebih bahagia.", cmd:"echo hello | lolcat"},
+  {name:"figlet", cat:"joke", desc:"Teks biasa jadi huruf raksasa ASCII. Wajib buat banner skrip jadul.", cmd:"figlet -f slant \"aneh\""},
+  {name:"toilet", cat:"joke", desc:"Saudara figlet yang pakai warna dan font aneh. Namanya memang begitu, bukan salah ketik.", cmd:"toilet -f mono12 -F metal \"toilet\""},
+  {name:"yes", cat:"joke", desc:"Mencetak 'y' tanpa henti sampai kamu hentikan. Satu-satunya program yang tidak pernah menyerah.", cmd:"yes"},
+  {name:"fortune", cat:"joke", desc:"Kutipan acak tiap kali dibuka. Dulu selalu dipasang di file .bashrc semua orang.", cmd:"fortune -s"},
+  {name:"genact", cat:"joke", desc:"Pura-pura sedang compile, download, atau scan — padahal cuma animasi. Buat kelihatan sibuk.", cmd:"genact"},
+  {name:"nms", cat:"joke", desc:"Animasi dekripsi data ala film tahun 90-an. Tiap karakter muncul dramatis.", cmd:"nms"},
+  {name:"ddate", cat:"joke", desc:"Ubah tanggal biasa jadi tanggal Kalender Discordian. Hari ini mungkin 'Sweetmorn'.", cmd:"ddate"},
+  {name:"apt moo", cat:"joke", desc:"Easter egg apt: coba ketik dan lihat apa yang muncul. Bukan dokumentasi.", cmd:"apt moo"},
+  {name:"parrot.live", cat:"joke", desc:"Satu curl, dapat party parrot yang menari di terminal. Tidak perlu install apa pun.", cmd:"curl parrot.live"},
+
+  /* ---------- BERGUNA ---------- */
+  {name:"thefuck", cat:"util", desc:"Salah ketik command? Ketik 'fuck', dan dia menebak maksudmu lalu menjalankannya.", cmd:"sudo apt install thefuck && fuck"},
+  {name:"ncdu", cat:"util", desc:"Penjelajah disk berbasis teks. Cari folder yang diam-diam makan 40 GB.", cmd:"ncdu /"},
+  {name:"fzf", cat:"util", desc:"Pencari fuzzy untuk apa saja: history, file, branch git. Sekali pakai susah balik.", cmd:"history | fzf"},
+  {name:"bat", cat:"util", desc:"'cat' yang punya sayap: syntax highlight, nomor baris, dan integrasi git.", cmd:"bat kode.py"},
+  {name:"eza", cat:"util", desc:"'ls' modern: ikon, warna, dan struktur pohon. Penerus exa yang sudah pensiun.", cmd:"eza --tree --level=2"},
+  {name:"browsh", cat:"util", desc:"Firefox yang dijalankan di dalam terminal, dirender jadi teks. Untuk yang benci GUI.", cmd:"browsh --startup-url example.com"},
+  {name:"w3m", cat:"util", desc:"Browser teks klasik. Buka web dari SSH di server tanpa layar, tetap bisa baca.", cmd:"w3m https://example.com"},
+
+  /* ---------- ANEH BENERAN ---------- */
+  {name:"bb", cat:"weird", desc:"Pemutar video di terminal, pakai ASCII. Film favoritmu jadi seni karakter bergerak.", cmd:"sudo apt install bb && bb video.mp4"},
+  {name:"cacademo", cat:"weird", desc:"Demo pustaka libcaca: plasma, matriks, dan efek aneh lain di dalam terminal.", cmd:"cacademo"},
+  {name:"telnet star wars", cat:"weird", desc:"Episode IV dalam ASCII, streaming lewat telnet. Klasik internet purba.", cmd:"telnet towel.blinkenlights.nl"},
+  {name:"rev", cat:"weird", desc:"Balik urutan tiap baris. Terdengar sia-sia, sampai kamu perlu membaca sesuatu terbalik.", cmd:"echo 'aneh' | rev"},
+  {name:"tac", cat:"weird", desc:"'cat' tapi dari bawah ke atas. Berguna untuk log; tetap terasa salah.", cmd:"tac file.log"},
+  {name:"mplayer -vo caca", cat:"weird", desc:"Nonton video lewat ASCII renderer libcaca. Kualitas: nostalgia, bukan HD.", cmd:"mplayer -vo caca video.mp4"},
+  {name:"emacs", cat:"weird", desc:"Bukan editor. Ini sistem operasi yang kebetulan punya editor. Butuh waktu seumur hidup untuk dikuasai.", cmd:"emacs"},
+];
+
+const grid = document.getElementById("grid");
+const q = document.getElementById("q");
+const chips = document.getElementById("chips");
+const countEl = document.getElementById("count");
+let activeCat = "all";
+
+const ICON_COPY = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+const ICON_OK = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m4 12 5 5L20 6"/></svg>';
+
+function card(t, i){
+  const el = document.createElement("article");
+  el.className = "card";
+  el.style.animationDelay = (i * 18) + "ms";
+  el.innerHTML = `
+    <div class="card-head">
+      <h2>${t.name}</h2>
+      <span class="tag ${t.cat}">${t.cat === "util" ? "berguna" : t.cat === "weird" ? "aneh" : t.cat}</span>
+    </div>
+    <p>${t.desc}</p>
+    <div class="cmd">
+      <code>${t.cmd.replace(/</g,"&lt;")}</code>
+      <button class="copy" title="copy command" aria-label="copy command">${ICON_COPY}</button>
+    </div>`;
+  const btn = el.querySelector(".copy");
+  btn.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(t.cmd); }
+    catch(e){
+      const ta = document.createElement("textarea");
+      ta.value = t.cmd; document.body.appendChild(ta); ta.select();
+      document.execCommand("copy"); ta.remove();
+    }
+    btn.innerHTML = ICON_OK; btn.classList.add("ok");
+    setTimeout(() => { btn.innerHTML = ICON_COPY; btn.classList.remove("ok"); }, 1400);
+  });
+  return el;
+}
+
+function render(){
+  const term = q.value.trim().toLowerCase();
+  const list = TOOLS.filter(t =>
+    (activeCat === "all" || t.cat === activeCat) &&
+    (!term || (t.name + " " + t.desc + " " + t.cmd).toLowerCase().includes(term))
+  );
+  grid.innerHTML = "";
+  if(!list.length){
+    grid.innerHTML = '<div class="empty">// tidak ada yang cocok. coba kata lain?</div>';
+  } else {
+    list.forEach((t,i) => grid.appendChild(card(t,i)));
+  }
+  countEl.textContent = list.length;
+}
+
+chips.addEventListener("click", e => {
+  const b = e.target.closest(".chip");
+  if(!b) return;
+  activeCat = b.dataset.cat;
+  [...chips.children].forEach(c => c.setAttribute("aria-pressed", String(c === b)));
+  render();
+});
+
+q.addEventListener("input", render);
+render();
+</script>
+</body>
+</html>
